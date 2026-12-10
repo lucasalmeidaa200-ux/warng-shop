@@ -1,0 +1,10 @@
+# Segredos (se um dia o projeto ganhar back-end)
+.env
+
+# Node (se for usado no futuro)
+node_modules/
+
+# Editor e sistema
+.vscode/
+.DS_Store
+Thumbs.db
