@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WarnG Shop</title>
+<meta name="claude:search" content="Loja virtual responsiva de roupas WarnG Shop, com login, cadastro com busca de endereço por CEP, catálogos masculino, feminino e infantil, carrinho, pagamento e confirmação do pedido. Cada seção tem um menu com setinha para abrir só um tipo de peça e mostra fileiras de quatro modelos por tipo, com cor e material, e filtros com caixas de seleção de faixa de preço e cor, um campo para digitar quanto quer pagar e disponibilidade. O visitante escolhe uma peça, define tamanho e quantidade numa janela, adiciona ao carrinho ou compra direto, entra na conta ou compra sem cadastro informando e-mail e telefone, e paga com PIX, cartão, parcelamento ou boleto. Um botão flutuante de WhatsApp oferece ajuda. Visual de etiqueta de roupa esportiva em azul, vinho e azul-petróleo. Também chamado de e-commerce, loja online ou projeto de portfólio de front-end.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/fontawesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/brands.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#masculino" aria-label="WarnG Shop, início">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6a4 4 0 1 1 4 4c-2 0-4 1-4 3v2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 15 3 29c-1.5 1.2-.7 3 1 3h32c1.7 0 2.5-1.8 1-3Z" fill="var(--blue)"/></svg>
+      WarnG Shop
+    </a>
+    <nav class="nav" aria-label="Seções" id="nav"></nav>
+    <div class="acts">
+      <span id="acct"></span>
+      <button class="btn ghost cartbtn" id="cartOpen" aria-label="Abrir carrinho">Carrinho <i id="cartCount">0</i></button>
+    </div>
+  </div>
+  <div class="notice" id="closedBar" hidden></div>
+</header>
+
+<main>
+<!-- TELA 1: LOGIN / CADASTRO / ESQUECI A SENHA -->
+<section data-v="entrar" hidden>
+  <div class="auth">
+    <div class="art">
+      <h1>Roupa boa, a qualquer hora.</h1>
+      <svg id="authArt" viewBox="0 0 460 300" aria-hidden="true"></svg>
+      <div class="facts">
+        <div><b>24 horas</b>Segunda a domingo. Fechado só em feriados e no fim de ano.</div>
+        <div><b>Todo o Brasil</b>Entrega pelos Correios, PAC ou SEDEX.</div>
+        <div><b>Pague como quiser</b>PIX, crédito, débito, parcelado ou boleto.</div>
+      </div>
+    </div>
+    <div class="forms">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-login" aria-selected="true" data-tab="login">Entrar</button>
+        <button role="tab" id="t-cad" aria-selected="false" data-tab="cad">Criar conta</button>
+        <button role="tab" id="t-esq" aria-selected="false" data-tab="esq">Esqueci a senha</button>
+      </div>
+      <div class="sso" id="ssoBox">
+        <button class="btn" data-sso="Google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>Continuar com Google</button>
+        <button class="btn" data-sso="iCloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.5 19H7a5 5 0 0 1-.9-9.9A6.5 6.5 0 0 1 18.6 9 5 5 0 0 1 18.5 19Z"/></svg>Continuar com iCloud</button>
+      </div>
+      <div class="or">ou com e-mail</div>
+
+      <form id="f-login" data-panel="login" novalidate>
+        <label>E-mail<input id="l-email" type="email" autocomplete="email" required></label>
+        <label>Senha<input id="l-pw" type="password" autocomplete="current-password" required></label>
+        <p class="err" id="l-err"></p>
+        <button class="btn ac" type="submit">Entrar</button>
+        <button class="linkbtn" type="button" data-tab="esq">Esqueci a senha</button>
+      </form>
+
+      <form id="f-cad" data-panel="cad" novalidate hidden>
+        <label>Nome completo<input id="c-nome" autocomplete="name" required></label>
+        <div class="row">
+          <label>E-mail<input id="c-email" type="email" autocomplete="email" required></label>
+          <label>CPF<input id="c-cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></label>
+        </div>
+        <div id="c-addr"></div>
+        <div class="row">
+          <label>Senha<input id="c-pw" type="password" maxlength="10" autocomplete="new-password" required></label>
+          <label>Confirmar senha<input id="c-pw2" type="password" maxlength="10" autocomplete="new-password" required></label>
+        </div>
+        <ul class="rules" id="pwRules">
+          <li data-r="len">6 a 10 caracteres</li><li data-r="up">Uma letra maiúscula</li>
+          <li data-r="num">Um número</li><li data-r="sp">Um caractere especial</li>
+          <li data-r="eq">Senhas iguais</li>
+        </ul>
+        <p class="err" id="c-err"></p>
+        <button class="btn ac" type="submit">Criar minha conta</button>
+      </form>
+
+      <form id="f-esq" data-panel="esq" novalidate hidden>
+        <p class="mut">Digite o e-mail da sua conta. Enviaremos um link para criar uma nova senha.</p>
+        <label>E-mail<input id="e-email" type="email" autocomplete="email" required></label>
+        <p class="err" id="e-err"></p>
+        <div class="okmsg" id="e-ok" hidden></div>
+        <button class="btn ac" type="submit">Enviar link</button>
+      </form>
+
+      <button class="linkbtn" id="skipLogin" type="button">Comprar sem cadastro</button>
+      <p class="small mut" style="margin:-12px 0 0">Sem conta você também compra: no fim pedimos só nome, e-mail e telefone para avisar sobre o pedido.</p>
+      <p class="small mut">Projeto de portfólio: contas, e-mails e pagamentos são simulados e ficam só neste navegador.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TELAS 2, 3 e 4: CATÁLOGOS -->
+<section data-v="masculino" hidden></section>
+<section data-v="feminino" hidden></section>
+<section data-v="infantil" hidden></section>
+
+<!-- TELA 5: PAGAMENTO -->
+<section data-v="pagamento" hidden></section>
+
+<!-- TELA 6: CONFIRMAÇÃO DOS DADOS -->
+<section data-v="confirmacao" hidden></section>
+
+<!-- TELA 7: PAGAMENTO CONFIRMADO -->
+<section data-v="concluido" hidden></section>
+</main>
+
+<footer class="foot band">
+  <div class="wrap">
+    <div><b>WarnG Shop</b>Loja 100% digital de camisetas, calças, regatas, casacos, bermudas e meias.</div>
+    <div><b>Entrega</b>Todo o Brasil pelos Correios (PAC e SEDEX).</div>
+    <div><b>Pagamento</b>PIX, cartão de crédito e débito, parcelamento em até 10x e boleto.</div>
+    <div><b>Atendimento</b>Telefone (11) 3456-7890<br>atendimento@warngshop.com.br<br><span class="small mut">Contatos de exemplo.</span></div>
+  </div>
+</footer>
+
+<!-- Carrinho -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Carrinho">
+  <header><h2>Seu carrinho</h2><button class="x" id="cartClose" aria-label="Fechar">×</button></header>
+  <div class="list" id="cartList"></div>
+  <footer>
+    <div class="line"><span>Subtotal</span><b id="cartSub">R$ 0,00</b></div>
+    <p class="small mut" style="margin:0">Frete calculado no pagamento.</p>
+    <button class="btn ac" id="checkoutBtn">Ir para o pagamento</button>
+    <div id="clearBox">
+      <button class="linkbtn" id="clearCart" type="button" style="color:var(--err)">Esvaziar carrinho</button>
+      <div class="ask" id="clearAsk" hidden role="alertdialog" aria-labelledby="clearQ">
+        <b id="clearQ">Remover todas as peças do carrinho?</b>
+        <div class="row"><button class="btn ghost" id="clearNo" type="button">Cancelar</button><button class="btn" id="clearYes" type="button" style="background:var(--err);border-color:var(--err);color:#fff">Sim, esvaziar</button></div>
+      </div>
+    </div>
+  </footer>
+</aside>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<a class="wa" id="waBtn" href="https://wa.me/551134567890?text=Ol%C3%A1%21%20Preciso%20de%20ajuda%20com%20uma%20compra%20na%20WarnG%20Shop." target="_blank" rel="noopener" aria-label="Precisa de ajuda? Nos chame no WhatsApp aqui."><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="tip" aria-hidden="true">Precisa de ajuda? Nos chame no WhatsApp aqui.</span></a>
+
+<script src="js/app.js"></script>
+</body>
+</html>
