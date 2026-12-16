@@ -152,7 +152,12 @@ const MODELS={
   bermuda:[['Bermuda de moletom','cinza',1,'50% algodão, 50% poliéster'],['Bermuda jeans','azul',1,'99% algodão, 1% elastano'],['Short estampado','amarelo',1,'100% algodão'],['Bermuda tactel','verde',0,'100% poliéster']],
   meia:[['Kit meias coloridas','lilas',1,'80% algodão, 18% poliamida, 2% elastano'],['Meia antiderrapante','amarelo',1,'80% algodão, 18% poliamida, 2% elastano'],['Meia cano alto','branco',0,'80% algodão, 18% poliamida, 2% elastano'],['Meia de bichinho','rosa',1,'80% algodão, 18% poliamida, 2% elastano']]}};
 const PRICES=[['ate50','Até R$ 50',0,50],['51a100','R$ 51 a R$ 100',51,100],['acima100','Acima de R$ 100',101,1e9]];
-const EMPTY=()=>({price:[],colors:[],av:'all',max:null});const F={};const fOf=sec=>F[sec]||(F[sec]=EMPTY());
+const EMPTY=()=>({price:[],colors:[],mats:[],av:'all',max:null});
+/* Grupo de material: fibra principal da composição (ex.: "99% algodão, 1% elastano" → algodao; "50% algodão, 50% poliéster" → algodao-poliester) */
+const MAT_LABEL={algodao:'Algodão',poliester:'Poliéster',poliamida:'Poliamida',la:'Lã',acrilico:'Acrílico',viscose:'Viscose',linho:'Linho'};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const matGroup=m=>{const fs=[...String(m||'').matchAll(/(\d+)%\s*([^,\d]+)/g)].map(x=>[+x[1],norm(x[2].trim())]);if(!fs.length)return 'outro';fs.sort((a,b)=>b[0]-a[0]);return fs.length>1&&fs[0][0]===fs[1][0]?fs[0][1]+'-'+fs[1][1]:fs[0][1]};
+const matLabel=g=>g.split('-').map((k,i)=>{const t=MAT_LABEL[k]||k;return i?t.toLowerCase():t}).join(' e ');const F={};const fOf=sec=>F[sec]||(F[sec]=EMPTY());
 const model=(sec,id,m)=>{const r=MODELS[sec]?.[id]?.[m];return r?{name:r[0],color:r[1],ok:!!r[2],mat:r[3]}:null};
 const itemName=i=>model(i.sec,i.id,i.m)?.name||prod(i.id).t;
 const itemHex=i=>{const md=model(i.sec,i.id,i.m);return md?COLORS[md.color][1]:SECS[i.sec].c};
@@ -161,13 +166,15 @@ function match(sec,p,md){const f=fOf(sec),vals=Object.values(p.pr);
  if(f.price.length&&!f.price.some(k=>{const r=PRICES.find(x=>x[0]===k);return vals.some(v=>v>=r[2]&&v<=r[3])}))return false;
  if(f.max&&!vals.some(v=>v<=f.max))return false;
  if(f.colors.length&&!f.colors.includes(md.color))return false;
+ if(f.mats.length&&!f.mats.includes(matGroup(md.mat)))return false;
  if(f.av==='ok'&&!md.ok||f.av==='off'&&md.ok)return false;return true}
 const chip=(attr,val,on,inner)=>`<button type="button" class="chip" ${attr}="${val}" aria-pressed="${on}">${inner}</button>`;
 const box=(attr,val,on,inner)=>`<label class="check"><input type="checkbox" ${attr}="${val}" ${on?'checked':''}>${inner}</label>`;
-function filtersHTML(sec){const f=fOf(sec),cols=[...new Set(ids(sec).flatMap(t=>MODELS[sec][t].map(r=>r[1])))];
+function filtersHTML(sec){const f=fOf(sec),cols=[...new Set(ids(sec).flatMap(t=>MODELS[sec][t].map(r=>r[1])))],mats=[...new Set(ids(sec).flatMap(t=>MODELS[sec][t].map(r=>matGroup(r[3]))))].sort((a,b)=>matLabel(a).localeCompare(matLabel(b),'pt-BR'));
  return `<div class="fg"><span>Faixa de preço</span><div class="checks">${PRICES.map(r=>box('data-fp',r[0],f.price.includes(r[0]),r[1])).join('')}</div></div>
  <div class="fg"><span>Quanto quer pagar?</span><div class="budget"><b>Até R$</b><input id="fMax-${sec}" inputmode="decimal" placeholder="ex.: 95" value="${f.max?String(f.max).replace('.',','):''}" aria-label="Valor máximo em reais"></div><span class="small mut">Mostra peças com algum tamanho até esse valor.</span></div>
  <div class="fg"><span>Cores</span><div class="checks">${cols.map(c=>box('data-fc',c,f.colors.includes(c),`<i class="dot" style="background:${COLORS[c][1]}"></i>${COLORS[c][0]}`)).join('')}</div></div>
+ <div class="fg"><span>Material</span><div class="checks">${mats.map(g=>box('data-fm',g,f.mats.includes(g),matLabel(g))).join('')}</div></div>
  <div class="fg"><span>Disponibilidade</span><div class="chips">${[['all','Todas'],['ok','Disponíveis'],['off','Indisponíveis']].map(([k,t])=>chip('data-fa',k,f.av===k,t)).join('')}</div></div>
  <div class="fend"><span class="small mut" id="fCount-${sec}"></span><button type="button" class="linkbtn" data-fclear>Limpar filtros</button></div>`}
 function renderCatalog(sec){const S=SECS[sec],el=$(`[data-v="${sec}"]`);
@@ -179,7 +186,7 @@ function renderCatalog(sec){const S=SECS[sec],el=$(`[data-v="${sec}"]`);
  </div></div>`;
  const bar=$('#fBar-'+sec),tg=(a,v,on)=>{const i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>=0)a.splice(i,1)};
  bar.addEventListener('change',e=>{const c=e.target,f=fOf(sec);if(c.type!=='checkbox')return;
-  if(c.dataset.fp)tg(f.price,c.dataset.fp,c.checked);if(c.dataset.fc)tg(f.colors,c.dataset.fc,c.checked);renderRows(sec)});
+  if(c.dataset.fp)tg(f.price,c.dataset.fp,c.checked);if(c.dataset.fc)tg(f.colors,c.dataset.fc,c.checked);if(c.dataset.fm)tg(f.mats,c.dataset.fm,c.checked);renderRows(sec)});
  bar.addEventListener('input',e=>{if(e.target.id!=='fMax-'+sec)return;const raw=e.target.value.replace(/[^\d,\.]/g,'').replace(',','.'),v=parseFloat(raw);
   fOf(sec).max=v>0?v:null;clearTimeout(bar.t);bar.t=setTimeout(()=>renderRows(sec),200)});
  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=fOf(sec);
