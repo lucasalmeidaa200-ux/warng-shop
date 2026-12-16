@@ -23,7 +23,7 @@ Loja online responsiva de roupas esportivas, feita só com **HTML, CSS e JavaScr
 **Catálogo** (Masculino, Feminino e Infantil)
 - Menu de cada seção com setinha para abrir só um tipo de peça (camisetas, calças, regatas, casacos, bermudas e meias)
 - Quatro modelos por fileira, com cor e material
-- Filtros por faixa de preço, valor máximo que o cliente quer pagar, cores e disponibilidade
+- Filtros por faixa de preço, valor máximo que o cliente quer pagar, cores, material (algodão, poliéster etc.) e disponibilidade
 - Janela de escolha de tamanho (PP a GG) e quantidade, com "adicionar ao carrinho" ou "comprar agora"
 
 **Compra**
